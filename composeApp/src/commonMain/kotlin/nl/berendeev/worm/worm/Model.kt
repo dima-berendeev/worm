@@ -1,6 +1,9 @@
 package nl.berendeev.worm.worm
 
-const val blockPerWidth = 30
+const val widthInBlocks = 30
+const val heightInBlocks = 20
+
+const val maxFoodCount = 5
 
 data class Posn(val x: Int, val y: Int)
 

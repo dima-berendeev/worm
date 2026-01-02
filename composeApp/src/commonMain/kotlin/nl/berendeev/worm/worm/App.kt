@@ -25,8 +25,8 @@ fun App() {
         var game by remember {
             val tail = listOf(Posn(11, 10), Posn(12, 10), Posn(13, 10))
             val worm = Worm(Posn(10, 10), tail, Direction.LEFT)
-            val food = emptyList<Posn>()
-            mutableStateOf(Game(worm, food))
+            val gameWithoutFood = Game(worm, emptyList())
+            mutableStateOf(refillFood(gameWithoutFood))
         }
         val focusRequester = remember { FocusRequester() }
         Canvas(
