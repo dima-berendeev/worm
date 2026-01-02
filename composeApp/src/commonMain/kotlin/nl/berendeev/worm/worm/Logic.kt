@@ -1,18 +1,37 @@
 package nl.berendeev.worm.worm
 
 fun handleTick(game: Game): Game {
-    return Game(
-        moveWorm(game.worm),
-        game.food
-    )
+    return refillFood(moveWorm(game))
 }
 
-private fun moveWorm(worm: Worm): Worm {
-    return Worm(
-        nextPosition(worm.head, worm.direction),
-        (listOf(worm.head) + worm.tail).dropLast(1),
-        worm.direction
-    )
+
+private fun moveWorm(game: Game): Game {
+    val worm = game.worm
+    val food = game.food
+    return when {
+        nextPositionIsFood(worm, food) -> {
+            Game(
+                Worm(
+                    nextPosition(worm.head, worm.direction),
+                    listOf(worm.head) + worm.tail,
+                    worm.direction
+                ),
+                food - nextPosition(worm.head, worm.direction),
+                GameState.Running
+            )
+        }
+        nextPosition(worm.head,worm.direction) in worm.tail.dropLast(1) -> game.copy(state = GameState.GameOver)
+        else -> game.copy(worm = Worm(
+            nextPosition(worm.head, worm.direction),
+            (listOf(worm.head) + worm.tail).dropLast(1),
+            worm.direction
+        ))
+
+    }
+}
+
+private fun nextPositionIsFood(worm: Worm, food: List<Posn>): Boolean {
+    return nextPosition(worm.head, worm.direction) in food
 }
 
 fun nextPosition(
@@ -32,8 +51,8 @@ fun refillFood(game: Game): Game {
             (0..<heightInBlocks)
                 .map { y -> Posn(x, y) }
         }.toSet()
-    val freePositions = fieldsPositions-busyPositions
+    val freePositions = fieldsPositions - busyPositions
     val needExtraFoodCount = maxFoodCount - game.food.size
-    val newGeneratedFood: List<Posn> =  freePositions.toList().shuffled().take(needExtraFoodCount)
+    val newGeneratedFood: List<Posn> = freePositions.toList().shuffled().take(needExtraFoodCount)
     return game.copy(food = game.food + newGeneratedFood)
 }

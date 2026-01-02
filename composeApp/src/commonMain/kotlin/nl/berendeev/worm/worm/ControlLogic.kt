@@ -9,10 +9,7 @@ import androidx.compose.ui.input.key.type
 fun handleKeyEvent(game: Game, keyEvent: KeyEvent): Game {
     if (keyEvent.type != KeyEventType.KeyDown) return game
     val direction = keyToDirection(keyEvent.key) ?: return game
-    return Game(
-        tryRedirectWorm(game.worm, direction),
-        game.food
-    )
+    return game.copy(worm = tryRedirectWorm(game.worm, direction))
 }
 
 fun keyToDirection(key: Key): Direction? = when (key) {

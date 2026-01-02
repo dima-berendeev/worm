@@ -23,16 +23,16 @@ import kotlin.time.Duration.Companion.milliseconds
 fun App() {
     MaterialTheme {
         var game by remember {
-            val tail = listOf(Posn(11, 10), Posn(12, 10), Posn(13, 10))
+            val tail = emptyList<Posn>()
             val worm = Worm(Posn(10, 10), tail, Direction.LEFT)
-            val gameWithoutFood = Game(worm, emptyList())
+            val gameWithoutFood = Game(worm, emptyList(), GameState.Running)
             mutableStateOf(refillFood(gameWithoutFood))
         }
         val focusRequester = remember { FocusRequester() }
         Canvas(
             modifier = Modifier
                 .aspectRatio(1f)
-                .background(Color.LightGray)
+                .background(GameColors.Field)
                 .focusRequester(focusRequester)
                 .focusable()
                 .onKeyEvent { event: KeyEvent ->

@@ -13,4 +13,8 @@ enum class Direction {
 
 data class Worm(val head: Posn, val tail: List<Posn>, val direction: Direction)
 
-data class Game(val worm: Worm, val food:List<Posn>)
+enum class GameState{
+    Running,
+    GameOver
+}
+data class Game(val worm: Worm, val food:List<Posn>, val state: GameState)
