@@ -34,14 +34,18 @@ private fun nextPositionIsFood(worm: Worm, food: List<Posn>): Boolean {
     return nextPosition(worm.head, worm.direction) in food
 }
 
+
+infix   fun Int.mod (value:Int):Int = (this + value ) % value
+
+
 fun nextPosition(
     posn: Posn,
     direction: Direction
 ): Posn = when (direction) {
-    Direction.LEFT -> posn.copy(x = (posn.x - 1) % widthInBlocks)
-    Direction.RIGHT -> posn.copy(x = (posn.x + 1) % widthInBlocks)
-    Direction.UP -> posn.copy(y = (posn.y - 1) % widthInBlocks)
-    Direction.DOWN -> posn.copy(y = (posn.y + 1) % widthInBlocks)
+    Direction.LEFT -> posn.copy(x =  (posn.x - 1) mod widthInBlocks)
+    Direction.RIGHT -> posn.copy(x = (posn.x + 1)  mod widthInBlocks)
+    Direction.UP -> posn.copy(y = (posn.y - 1) mod heightInBlocks)
+    Direction.DOWN -> posn.copy(y = (posn.y + 1 mod heightInBlocks))
 }
 
 fun refillFood(game: Game): Game {

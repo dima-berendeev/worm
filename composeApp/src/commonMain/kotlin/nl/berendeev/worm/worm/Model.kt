@@ -1,7 +1,7 @@
 package nl.berendeev.worm.worm
 
-const val widthInBlocks = 30
-const val heightInBlocks = 20
+const val widthInBlocks = 15
+const val heightInBlocks = 10
 
 const val maxFoodCount = 5
 

@@ -31,8 +31,7 @@ fun App() {
         val focusRequester = remember { FocusRequester() }
         Canvas(
             modifier = Modifier
-                .aspectRatio(1f)
-                .background(GameColors.Field)
+                .aspectRatio(widthInBlocks.toFloat()/heightInBlocks)
                 .focusRequester(focusRequester)
                 .focusable()
                 .onKeyEvent { event: KeyEvent ->
