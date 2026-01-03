@@ -1,4 +1,4 @@
-package nl.berendeev.worm.worm
+package nl.berendeev.worm
 
 class WasmPlatform : Platform {
     override val name: String = "Web with Kotlin/Wasm"

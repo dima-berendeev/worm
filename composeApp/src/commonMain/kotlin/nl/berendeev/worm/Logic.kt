@@ -1,4 +1,4 @@
-package nl.berendeev.worm.worm
+package nl.berendeev.worm
 
 fun handleTick(game: Game): Game {
     return refillFood(moveWorm(game))

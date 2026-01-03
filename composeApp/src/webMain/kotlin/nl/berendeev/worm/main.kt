@@ -1,4 +1,4 @@
-package nl.berendeev.worm.worm
+package nl.berendeev.worm
 
 import androidx.compose.ui.ExperimentalComposeUiApi
 import androidx.compose.ui.window.ComposeViewport

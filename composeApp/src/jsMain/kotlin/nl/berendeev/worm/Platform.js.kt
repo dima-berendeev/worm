@@ -1,4 +1,4 @@
-package nl.berendeev.worm.worm
+package nl.berendeev.worm
 
 class JsPlatform : Platform {
     override val name: String = "Web with Kotlin/JS"

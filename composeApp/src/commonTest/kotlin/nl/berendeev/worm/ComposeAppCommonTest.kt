@@ -1,4 +1,4 @@
-package nl.berendeev.worm.worm
+package nl.berendeev.worm
 
 import kotlin.test.Test
 import kotlin.test.assertEquals

@@ -1,4 +1,4 @@
-package nl.berendeev.worm.worm
+package nl.berendeev.worm
 
 const val widthInBlocks = 15
 const val heightInBlocks = 10
@@ -17,4 +17,5 @@ enum class GameState{
     Running,
     GameOver
 }
+
 data class Game(val worm: Worm, val food:List<Posn>, val state: GameState)
