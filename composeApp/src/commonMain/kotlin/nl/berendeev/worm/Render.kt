@@ -1,7 +1,8 @@
 package nl.berendeev.worm
 
+import androidx.compose.animation.core.Animatable
+import androidx.compose.animation.core.AnimationVector1D
 import androidx.compose.ui.geometry.Offset
-import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.drawscope.DrawScope
 import androidx.compose.ui.graphics.drawscope.inset
 import androidx.compose.ui.graphics.drawscope.rotate
@@ -25,9 +26,14 @@ fun DrawScope.drawWormSegment(posn: Posn) {
     }
 }
 
-fun DrawScope.drawFood(posn: Posn) {
+fun DrawScope.drawFood(posn: Posn, animation: Animatable<Float, AnimationVector1D>) {
     drawCell(posn.x, posn.y) {
-        drawCircle(color = GameColors.Food, center = Offset.Zero, radius = 1f / 2)
+        drawCircle(
+            color = GameColors.Food,
+            center = Offset.Zero,
+            radius = 1f / 2 * animation.value,
+            alpha = animation.value
+        )
     }
 }
 
@@ -91,14 +97,15 @@ fun DrawScope.drawWorm(worm: Worm) {
     }
 }
 
-fun DrawScope.renderGame(game: Game) {
+fun DrawScope.renderGame(game: Game, animations: Map<Posn, Animatable<Float, AnimationVector1D>>) {
     drawRoundRect(GameColors.FieldBorder)
     inset(1.dp.toPx()){
         drawRoundRect(GameColors.Field)
 
         drawWorm(game.worm)
         game.food.forEach { foodPosn ->
-            drawFood(foodPosn)
+            val animation = animations[foodPosn]
+            drawFood(foodPosn, animation!!)
         }
     }
 }
