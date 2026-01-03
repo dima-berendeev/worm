@@ -1,7 +1,9 @@
 package nl.berendeev.worm
 
 import androidx.compose.foundation.Canvas
+import androidx.compose.foundation.background
 import androidx.compose.foundation.focusable
+import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.aspectRatio
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.material3.MaterialTheme
@@ -22,7 +24,7 @@ fun App() {
     MaterialTheme {
         var game by remember {
             val tail = emptyList<Posn>()
-            val worm = Worm(Posn(10, 10), tail, Direction.LEFT)
+            val worm = Worm(Posn(widthInBlocks/2, heightInBlocks/2), tail, Direction.LEFT)
             val gameWithoutFood = Game(worm, emptyList(), GameState.Running)
             mutableStateOf(refillFood(gameWithoutFood))
         }
