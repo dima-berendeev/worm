@@ -18,4 +18,4 @@ enum class GameState{
     GameOver
 }
 
-data class Game(val worm: Worm, val food:List<Posn>, val state: GameState)
+data class Game(val worm: Worm, val food: Set<Posn>, val state: GameState)

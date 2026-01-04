@@ -4,59 +4,69 @@ fun handleTick(game: Game): Game {
     return refillFood(moveWorm(game))
 }
 
-
 private fun moveWorm(game: Game): Game {
     val worm = game.worm
     val food = game.food
     return when {
-        nextPositionIsFood(worm, food) -> {
-            Game(
-                Worm(
-                    nextPosition(worm.head, worm.direction),
-                    listOf(worm.head) + worm.tail,
-                    worm.direction
-                ),
-                food - nextPosition(worm.head, worm.direction),
-                GameState.Running
-            )
-        }
-        nextPosition(worm.head,worm.direction) in worm.tail.dropLast(1) -> game.copy(state = GameState.GameOver)
-        else -> game.copy(worm = Worm(
-            nextPosition(worm.head, worm.direction),
-            (listOf(worm.head) + worm.tail).dropLast(1),
-            worm.direction
-        ))
-
+        nextPositionIsFood(worm, food) -> eatFood(game)
+        wormBitesItself(worm) -> game.copy(state = GameState.GameOver)
+        else -> game.copy(worm = shrinkWorm(extendWorm(worm)))
     }
 }
 
-private fun nextPositionIsFood(worm: Worm, food: List<Posn>): Boolean {
+private fun eatFood(game: Game): Game {
+    val newWorm = extendWorm(game.worm)
+    return Game(
+        newWorm,
+        game.food - newWorm.head,
+        GameState.Running
+    )
+}
+
+fun extendWorm(worm: Worm): Worm = Worm(
+    nextPosition(worm.head, worm.direction),
+    listOf(worm.head) + worm.tail,
+    worm.direction
+)
+
+fun shrinkWorm(worm: Worm) = worm.copy(tail = worm.tail.dropLast(1))
+
+fun wormBitesItself(worm: Worm): Boolean = nextPosition(worm.head, worm.direction) in worm.tail.dropLast(1)
+
+fun nextPositionIsFood(worm: Worm, food: Set<Posn>): Boolean {
     return nextPosition(worm.head, worm.direction) in food
 }
 
-
-infix   fun Int.mod (value:Int):Int = (this + value ) % value
-
+infix fun Int.mod(value: Int): Int = (this + value) % value
 
 fun nextPosition(
     posn: Posn,
     direction: Direction
 ): Posn = when (direction) {
-    Direction.LEFT -> posn.copy(x =  (posn.x - 1) mod widthInBlocks)
-    Direction.RIGHT -> posn.copy(x = (posn.x + 1)  mod widthInBlocks)
+    Direction.LEFT -> posn.copy(x = (posn.x - 1) mod widthInBlocks)
+    Direction.RIGHT -> posn.copy(x = (posn.x + 1) mod widthInBlocks)
     Direction.UP -> posn.copy(y = (posn.y - 1) mod heightInBlocks)
     Direction.DOWN -> posn.copy(y = (posn.y + 1 mod heightInBlocks))
 }
 
 fun refillFood(game: Game): Game {
-    val busyPositions = setOf(game.worm.head) + game.worm.tail.toSet() + game.food.toSet()
-    val fieldsPositions = (0..<widthInBlocks)
-        .flatMap { x ->
-            (0..<heightInBlocks)
-                .map { y -> Posn(x, y) }
-        }.toSet()
-    val freePositions = fieldsPositions - busyPositions
     val needExtraFoodCount = maxFoodCount - game.food.size
-    val newGeneratedFood: List<Posn> = freePositions.toList().shuffled().take(needExtraFoodCount)
+    val newGeneratedFood = freePositions(game)
+        .toList()
+        .shuffled()
+        .take(needExtraFoodCount)
+        .toSet()
     return game.copy(food = game.food + newGeneratedFood)
+}
+
+private fun freePositions(game: Game): Set<Posn> {
+    val busyPositions = game.worm.tail.toSet() + game.food.toSet() + game.worm.head
+    val allFieldPositions = buildSet {
+        for (row in 0..<widthInBlocks) {
+            for (col in 0..<heightInBlocks) {
+                add(Posn(row, col))
+            }
+        }
+    }
+    return allFieldPositions - busyPositions
 }

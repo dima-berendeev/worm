@@ -32,7 +32,7 @@ fun App() {
         var game by remember {
             val tail = emptyList<Posn>()
             val worm = Worm(Posn(widthInBlocks / 2, heightInBlocks / 2), tail, Direction.LEFT)
-            val gameWithoutFood = Game(worm, emptyList(), GameState.Running)
+            val gameWithoutFood = Game(worm, emptySet(), GameState.Running)
             mutableStateOf(refillFood(gameWithoutFood))
         }
         val focusRequester = remember { FocusRequester() }
