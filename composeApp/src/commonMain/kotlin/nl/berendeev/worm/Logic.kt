@@ -1,26 +1,28 @@
 package nl.berendeev.worm
 
 fun handleTick(game: Game): Game {
-    return refillFood(moveWorm(game))
+    return moveGame(game)
 }
 
-private fun moveWorm(game: Game): Game {
-    val worm = game.worm
-    val food = game.food
-    return when {
-        nextPositionIsFood(worm, food) -> eatFood(game)
-        wormBitesItself(worm) -> game.copy(state = GameState.GameOver)
-        else -> game.copy(worm = shrinkWorm(extendWorm(worm)))
+private fun moveGame(game: Game): Game {
+    val extendedWorm = extendWorm(game.worm)
+    val extendedHeadLocatedInFood = extendedWorm.head in game.food
+    if (extendedHeadLocatedInFood) {
+        return refillFood(
+            game.copy(
+                worm = extendedWorm,
+                food = game.food - extendedWorm.head
+            )
+        )
     }
-}
 
-private fun eatFood(game: Game): Game {
-    val newWorm = extendWorm(game.worm)
-    return Game(
-        newWorm,
-        game.food - newWorm.head,
-        GameState.Running
-    )
+    val shrunkWorm = shrinkWorm(extendedWorm)
+    val wormBitItself = shrunkWorm.head in shrunkWorm.tail
+    return if (wormBitItself) {
+        game.copy(state = GameState.GameOver)
+    } else {
+        game.copy(worm = shrunkWorm)
+    }
 }
 
 fun extendWorm(worm: Worm): Worm = Worm(
@@ -30,12 +32,6 @@ fun extendWorm(worm: Worm): Worm = Worm(
 )
 
 fun shrinkWorm(worm: Worm) = worm.copy(tail = worm.tail.dropLast(1))
-
-fun wormBitesItself(worm: Worm): Boolean = nextPosition(worm.head, worm.direction) in worm.tail.dropLast(1)
-
-fun nextPositionIsFood(worm: Worm, food: Set<Posn>): Boolean {
-    return nextPosition(worm.head, worm.direction) in food
-}
 
 infix fun Int.mod(value: Int): Int = (this + value) % value
 
@@ -51,7 +47,7 @@ fun nextPosition(
 
 fun refillFood(game: Game): Game {
     val needExtraFoodCount = maxFoodCount - game.food.size
-    val newGeneratedFood = freePositions(game)
+    val newGeneratedFood = allFreeCells(game)
         .toList()
         .shuffled()
         .take(needExtraFoodCount)
@@ -59,7 +55,7 @@ fun refillFood(game: Game): Game {
     return game.copy(food = game.food + newGeneratedFood)
 }
 
-private fun freePositions(game: Game): Set<Posn> {
+private fun allFreeCells(game: Game): Set<Posn> {
     val busyPositions = game.worm.tail.toSet() + game.food.toSet() + game.worm.head
     val allFieldPositions = buildSet {
         for (row in 0..<widthInBlocks) {
